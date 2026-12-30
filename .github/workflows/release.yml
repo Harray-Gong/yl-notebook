@@ -1,0 +1,65 @@
+# 推送 v 开头的标签（如 v0.1.0）时，打好各平台的安装包并放到 Releases。
+# 也可以在 Actions 页面手动运行：只打包，不发布，结果在那次运行的 Artifacts 里。
+name: 打包发布
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  GO: 1.27.x
+  WAILS: github.com/wailsapp/wails/v2/cmd/wails@v2.17.6
+
+jobs:
+  desktop:
+    name: Windows 和 Linux
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: 核对版本号
+        if: github.ref_type == 'tag'
+        run: |
+          grep -q "\"productVersion\": \"${GITHUB_REF_NAME#v}\"" wails.json || { echo "标签与 wails.json 里的 productVersion 不一致"; exit 1; }
+      - uses: actions/setup-go@v7
+        with: { go-version: '${{ env.GO }}' }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y nsis libgtk-3-dev libwebkit2gtk-4.1-dev
+      - run: go install "$WAILS"
+      - run: go test ./internal/...
+      - run: bash build/package.sh
+      - uses: actions/upload-artifact@v7
+        with: { name: windows-linux, path: build/dist/*, if-no-files-found: error, retention-days: 7 }
+
+  macos:
+    name: 苹果
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: { go-version: '${{ env.GO }}' }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: go install "$WAILS"
+      - run: bash build/package-macos.sh
+      - uses: actions/upload-artifact@v7
+        with: { name: macos, path: build/dist/*, if-no-files-found: error, retention-days: 7 }
+
+  release:
+    name: 发布
+    needs: [desktop, macos]
+    # 苹果包失败时，其他平台照常发布
+    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.desktop.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: dist, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash build/release-notes.sh dist > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "YL 笔记 ${GITHUB_REF_NAME#v}" --notes-file notes.md

@@ -2,23 +2,68 @@
 
 桌面笔记工具，笔记就是普通的 Markdown 文件，与 [Obsidian](https://obsidian.md) 格式相同。Go + [Wails](https://wails.io) + Vue 3，图标来自 [Lucide](https://lucide.dev)。
 
-## 构建
+## 下载
 
-需要 Go 1.26+、Node 20+、Wails CLI 2.17+。
+在 [Releases](https://github.com/Harray-Gong/yl-notebook/releases) 里按电脑选择安装包：
 
-| 安装包 | 在哪里打 | 命令 |
+| 电脑 | 文件名里有 | 要求 |
 |---|---|---|
-| Windows 64 位、32 位，Linux 64 位 | Linux 或 WSL，另需 `nsis`、`libgtk-3-dev`、`libwebkit2gtk-4.1-dev` | `bash build/package.sh` |
-| macOS（Intel 和 Apple 芯片通用） | 苹果电脑，另需 Xcode 命令行工具 | `bash build/package-macos.sh` |
+| Windows 64 位 | `windows-x64-setup.exe` | Windows 10 以上，需要 WebView2（Windows 11 自带，缺少时启动会提示下载） |
+| Windows 32 位 | `windows-x86-setup.exe` | 同上 |
+| Linux 64 位 | `linux-x64.deb` | Ubuntu 22.04、Debian 12 或更新，用 `sudo apt install ./文件名.deb` 安装 |
+| 苹果电脑 | `macos-universal.dmg` | macOS 13 以上，Intel 和 Apple 芯片通用，尚未实际试用 |
 
-结果在 `build/dist`。没有苹果电脑时，把源码放到 GitHub，在 Actions 里运行“苹果安装包”。
+## 打包
 
-- Windows 10 以上，需要 WebView2（Windows 11 自带，缺少时启动会提示下载）。
-- Linux 需要 Ubuntu 22.04、Debian 12 或更新的版本。
-- macOS 13 以上，尚未实际测试。
+### 发布新版本（推荐，不需要苹果电脑）
+
+GitHub 会自动打好四个安装包，放到 Releases：
+
+1. 修改 `wails.json` 里的 `productVersion`，例如 `0.2.0`。
+2. 提交后，推送同一个版本号的标签，前面加 `v`：
+
+```bash
+git tag v0.2.0
+git push origin main v0.2.0
+```
+
+只想打包、不发布时，在仓库的 Actions 里手动运行“打包发布”，结果在那次运行的 Artifacts 里，保留 7 天。
+
+### 在自己的电脑上打包
+
+都需要先装 Go 1.26+、Node 20+，再安装 Wails：
+
+```bash
+go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.6
+```
+
+结果都在 `build/dist`。
+
+**Windows 64 位、32 位和 Linux**：在 Ubuntu 22.04 上运行，Windows 用户可以用 WSL。一次打好三个包。
+
+```bash
+sudo apt install nsis libgtk-3-dev libwebkit2gtk-4.1-dev
+bash build/package.sh
+```
+
+**苹果**：只能在苹果电脑上打，Intel 和 Apple 芯片都可以。
+
+```bash
+xcode-select --install
+bash build/package-macos.sh
+```
+
+**只要 Windows 程序本身，不要安装包**：在 Windows、Linux、WSL 上都可以，32 位把 `amd64` 换成 `386`。结果在 `build/bin`。
+
+```bash
+wails build -platform windows/amd64
+```
+
+### 测试
 
 ```bash
 go test ./internal/...
+cd frontend && npm test
 ```
 
 ## 文件格式
