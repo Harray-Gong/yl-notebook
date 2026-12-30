@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"ylnotebook/internal/note"
 )
 
 func TestGreet(t *testing.T) {
@@ -45,5 +47,11 @@ func TestGreet(t *testing.T) {
 		if err := v.Greet([]string{c}); err != nil || !gone(v, file) {
 			t.Fatal("云盘里已有笔记或读不了时不放", err)
 		}
+	}
+}
+
+func TestWelcomeHashListed(t *testing.T) {
+	if h := note.Sum([]byte(lf(welcomeText))); !IsWelcome(h) {
+		t.Fatal("welcome.md 改过了，请把新的值加进 welcomeHashes：", h)
 	}
 }

@@ -425,10 +425,10 @@ func (e *engine) download(k string, renamed func(hash string) string) (upload []
 		}
 	case hash == l.Hash:
 		return nil, e.record(k, now)
-	case known && hash == b.Hash, !known && e.v.Older(l.Path, hash): // 云端内容其实没变，只有本地改过
+	case known && hash == b.Hash, !known && (e.v.Older(l.Path, hash) || vault.IsWelcome(hash)): // 云端内容其实没变，只有本地改过
 		return []string{k}, nil
 	default:
-		conflict := !known || l.Hash != b.Hash
+		conflict := !known && !vault.IsWelcome(l.Hash) || known && l.Hash != b.Hash // 没动过的欢迎文档直接让位
 		copied, err := e.v.Put(l.Path, l.Hash, data, c.ModTime, conflict)
 		if err != nil {
 			return nil, err

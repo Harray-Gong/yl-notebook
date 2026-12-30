@@ -7,5 +7,5 @@
   "frontend:dev:watcher": "npm run dev",
   "frontend:dev:serverUrl": "auto",
   "author": { "name": "Harray" },
-  "info": { "productName": "YL Notebook", "productVersion": "0.1.0", "comments": "本地 Markdown 笔记" }
+  "info": { "productName": "YL Notebook", "productVersion": "0.1.1", "comments": "本地 Markdown 笔记" }
 }

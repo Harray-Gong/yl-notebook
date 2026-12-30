@@ -4,7 +4,7 @@
 
 ## 下载
 
-在 [Releases](https://github.com/Harray-Gong/yl-notebook/releases) 里按电脑选择安装包：
+在 [Releases](https://github.com/Harray-Gong/yl-notebook/releases) 里按电脑选择安装包，每个版本改了什么见[更新记录](CHANGELOG.md)：
 
 | 电脑 | 文件名里有 | 要求 |
 |---|---|---|
@@ -19,7 +19,7 @@
 
 GitHub 会自动打好四个安装包，放到 Releases：
 
-1. 修改 `wails.json` 里的 `productVersion`，例如 `0.2.0`。
+1. 修改 `wails.json` 里的 `productVersion`，例如 `0.2.0`，并在 [CHANGELOG.md](CHANGELOG.md) 写上这个版本解决了什么问题，它会显示在下载页上。
 2. 提交后，推送同一个版本号的标签，前面加 `v`：
 
 ```bash

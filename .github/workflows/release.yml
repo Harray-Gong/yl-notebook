@@ -17,10 +17,11 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
-      - name: 核对版本号
+      - name: 核对版本号和更新记录
         if: github.ref_type == 'tag'
         run: |
           grep -q "\"productVersion\": \"${GITHUB_REF_NAME#v}\"" wails.json || { echo "标签与 wails.json 里的 productVersion 不一致"; exit 1; }
+          bash build/release-notes.sh "${GITHUB_REF_NAME#v}" > /dev/null
       - uses: actions/setup-go@v7
         with: { go-version: '${{ env.GO }}' }
       - uses: actions/setup-node@v7
@@ -61,5 +62,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          bash build/release-notes.sh dist > notes.md
+          bash build/release-notes.sh "${GITHUB_REF_NAME#v}" dist > notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "YL 笔记 ${GITHUB_REF_NAME#v}" --notes-file notes.md

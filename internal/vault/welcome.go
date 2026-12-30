@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"ylnotebook/internal/note"
@@ -73,3 +74,12 @@ func (v *Vault) Welcome() (*note.Note, error) {
 	}
 	return v.create(Edit{Title: welcomeTitle, Body: lf(welcomeText)})
 }
+
+// welcomeHashes 是各版本欢迎文档原文的 note.Sum。改了 welcome.md 就在这里加一行，旧的保留。
+var welcomeHashes = []string{
+	"a77f5450ee69a2a9475fe54c59a431b754619785320c5972006b59001f01ec1c", // 0.1.0
+	"55052313aa8c383cda13cdd12d93a9a31ac560296c826cf823d4ef316fb0117d", // 0.1.1
+}
+
+// IsWelcome 判断内容是不是没动过的欢迎文档。
+func IsWelcome(hash string) bool { return slices.Contains(welcomeHashes, hash) }
