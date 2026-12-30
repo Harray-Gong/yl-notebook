@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=YL Notebook
+Name[zh_CN]=YL 笔记
+Comment=Markdown notes
+Comment[zh_CN]=本地 Markdown 笔记
+Exec=ylnotebook
+Icon=ylnotebook
+Terminal=false
+Categories=Office;TextEditor;
+StartupWMClass=ylnotebook
